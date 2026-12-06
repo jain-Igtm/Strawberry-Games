@@ -1,0 +1,39 @@
+name: Build Wizard101 Android
+on:
+  push:
+    branches: [wizard101-android]
+    paths: ['wizard101-android/**', '.github/workflows/wizard101-android.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Prepare dedicated runtime
+        shell: bash
+        run: |
+          set -euxo pipefail
+          git clone https://github.com/brunodev85/winlator-app.git engine
+          git -C engine checkout a030f55
+          curl --fail --location --retry 3 https://github.com/brunodev85/winlator/releases/download/v11.2/Winlator_11.2.apk -o runtime.apk
+          python3 wizard101-android/prepare.py
+      - name: Build APK
+        working-directory: engine
+        run: |
+          chmod +x gradlew
+          ./gradlew :app:assembleDebug --no-daemon --stacktrace
+      - name: Publish APK and matching source
+        uses: actions/upload-artifact@v4
+        with:
+          name: Wizard101-Android-experimental
+          path: |
+            engine/app/build/outputs/apk/debug/*.apk
+            wizard101-android/
+          if-no-files-found: error
