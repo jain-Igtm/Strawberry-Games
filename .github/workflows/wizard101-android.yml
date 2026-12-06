@@ -22,7 +22,10 @@ jobs:
           set -euxo pipefail
           git clone https://github.com/brunodev85/winlator-app.git engine
           git -C engine checkout a030f55
-          curl --fail --location --retry 3 https://github.com/brunodev85/winlator/releases/download/v11.2/Winlator_11.2.apk -o runtime.apk
+          curl -fsSL --retry 3 'https://api.github.com/repos/brunodev85/winlator/releases?per_page=100' -o releases.json
+          runtime_url=$(jq -r '[.[].assets[] | select(.name == "Winlator_11.2.apk") | .browser_download_url][0] // empty' releases.json)
+          test -n "$runtime_url"
+          curl --fail --location --retry 3 "$runtime_url" -o runtime.apk
           python3 wizard101-android/prepare.py
       - name: Build APK
         working-directory: engine
