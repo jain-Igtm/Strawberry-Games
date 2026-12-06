@@ -41,7 +41,7 @@ final class WizardBootstrap {
             data.put("wincomponents", Container.FALLBACK_WINCOMPONENTS);
             activity.preloaderDialog.show(com.winlator.R.string.loading);
             manager.createContainerAsync(data, c -> {
-                activity.preloaderDialog.dismiss();
+                activity.preloaderDialog.close();
                 if (c == null) fail("Could not create the game environment. Check free storage.");
                 else prepare(c);
             });
@@ -101,10 +101,10 @@ final class WizardBootstrap {
                         if (!partial.renameTo(installer)) throw new java.io.IOException("Cannot save installer");
                     } finally { conn.disconnect(); }
                 }
-                activity.runOnUiThread(() -> { activity.preloaderDialog.dismiss(); run(c,installer); });
+                activity.runOnUiThread(() -> { activity.preloaderDialog.close(); run(c,installer); });
             } catch (Exception e) {
                 partial.delete();
-                activity.runOnUiThread(() -> { activity.preloaderDialog.dismiss(); fail("Setup download failed: "+e.getMessage()); });
+                activity.runOnUiThread(() -> { activity.preloaderDialog.close(); fail("Setup download failed: "+e.getMessage()); });
             }
         });
     }
@@ -114,6 +114,7 @@ final class WizardBootstrap {
         Intent i = new Intent(activity,XServerDisplayActivity.class);
         i.putExtra("container_id", c.id);
         i.putExtra("exec_path",exe.getAbsolutePath());
+        i.putExtra("wizard_game", !exe.getName().equalsIgnoreCase("InstallWizard101.exe"));
         activity.startActivity(i);
         activity.finish();
     }
